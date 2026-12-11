@@ -9,15 +9,15 @@ def hypo_func(data: pd.DataFrame, labels: list[str], xi: float) -> float:
     x_mean: float = float(x.mean())
     y_mean: float = float(y.mean())
 
-    denominator: float = float(((x - x_mean) ** 2).sum())
-
-    if denominator == 0:
+    try:
+        slope: float = ((x - x_mean) * (y - y_mean)).sum() / ((x - x_mean) ** 2).sum()
+    except ZeroDivisionError:
         raise ValueError("Cannot calculate regression: X has no variation.")
+    
+    intercept: float = y_mean - slope * x_mean
 
-    m: float = float(((x - x_mean) * (y - y_mean)).sum()) / denominator
-    b: float = y_mean - m * x_mean
+    return slope * xi + intercept
 
-    return m * xi + b
 
 # Mean Absolute Error
 def calc_mean_absolute_error(y_hypo: list[float], y_actual: list[float]) -> float:
@@ -29,6 +29,7 @@ def calc_mean_absolute_error(y_hypo: list[float], y_actual: list[float]) -> floa
     mean_absolute_error: float = summation/n
     return mean_absolute_error
 
+
 # Mean Squared Error
 def calc_mean_squared_error(y_hypo: list[float], y_actual: list[float]) -> float:
     summation: float = 0
@@ -38,6 +39,7 @@ def calc_mean_squared_error(y_hypo: list[float], y_actual: list[float]) -> float
         
     mean_squared_error: float = summation/n
     return mean_squared_error
+
 
 # Ploting Visuals
 def plot_visuals(data: pd.DataFrame, labels: list[str], title: str, testing_data: list[list[float]]):
